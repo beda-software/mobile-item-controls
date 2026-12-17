@@ -1,30 +1,42 @@
 import React, { createContext, PropsWithChildren, useContext } from 'react';
 
-/** How the consuming app renders FHIR date/time values — used by both editable and readonly controls. */
+/** How the consuming app renders FHIR date/time values and control labels — used by both editable and readonly controls. */
 export interface ControlConfig {
     formatDate?: (isoString: string) => string;
     formatDateTime?: (isoString: string) => string;
     formatTime?: (isoString: string) => string;
+    // The row that opens the full option list under a choice's candidates.
+    otherOptionLabel?: string;
 }
 
 const defaultConfig: Required<ControlConfig> = {
     formatDate: (isoString: string) => isoString,
     formatDateTime: (isoString: string) => isoString,
     formatTime: (isoString: string) => isoString,
+    otherOptionLabel: 'Other',
 };
 
 const ControlConfigContext =
     createContext<Required<ControlConfig>>(defaultConfig);
 
+/** Fills every option the app left out with its default. */
+export function resolveControlConfig(
+    config: ControlConfig = {}
+): Required<ControlConfig> {
+    return {
+        formatDate: config.formatDate ?? defaultConfig.formatDate,
+        formatDateTime: config.formatDateTime ?? defaultConfig.formatDateTime,
+        formatTime: config.formatTime ?? defaultConfig.formatTime,
+        otherOptionLabel:
+            config.otherOptionLabel ?? defaultConfig.otherOptionLabel,
+    };
+}
+
 export function ControlConfigProvider({
     children,
     ...config
 }: PropsWithChildren<ControlConfig>) {
-    const value: Required<ControlConfig> = {
-        formatDate: config.formatDate ?? defaultConfig.formatDate,
-        formatDateTime: config.formatDateTime ?? defaultConfig.formatDateTime,
-        formatTime: config.formatTime ?? defaultConfig.formatTime,
-    };
+    const value = resolveControlConfig(config);
 
     return (
         <ControlConfigContext.Provider value={value}>

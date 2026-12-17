@@ -14,7 +14,10 @@ import {
     toFirstClassExtension,
 } from 'sdc-qrf';
 
-import { ControlConfig } from '../../contexts/control-config';
+import {
+    ControlConfig,
+    resolveControlConfig,
+} from '../../contexts/control-config';
 import { formatAnswers } from '../../readonly-controls';
 
 /**
@@ -67,19 +70,13 @@ export interface QuestionnaireResponseToDocumentParams {
     config?: ControlConfig;
 }
 
-const identity = (isoString: string): string => isoString;
-
 export function questionnaireResponseToDocument({
     questionnaire,
     questionnaireResponse,
     launchContext = [],
     config,
 }: QuestionnaireResponseToDocumentParams): DocumentNode[] {
-    const resolvedConfig: Required<ControlConfig> = {
-        formatDate: config?.formatDate ?? identity,
-        formatDateTime: config?.formatDateTime ?? identity,
-        formatTime: config?.formatTime ?? identity,
-    };
+    const resolvedConfig = resolveControlConfig(config);
 
     const fceQuestionnaire = toFirstClassExtension(questionnaire);
     const formValues = mapResponseToForm(questionnaireResponse, questionnaire);

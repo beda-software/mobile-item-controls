@@ -13,6 +13,9 @@ interface ChoiceOptionProps {
     multiselect: boolean;
     onSelect: (value?: AnswerValue) => void;
     value?: AnswerValue;
+    // Overrides the value's own display.
+    label?: string;
+    testID?: string;
 }
 
 export const ChoiceOption = ({
@@ -22,9 +25,11 @@ export const ChoiceOption = ({
     multiselect,
     onSelect,
     value,
+    label,
+    testID,
 }: ChoiceOptionProps) => {
     const key = value ? extractKeyFromValue(value) : undefined;
-    const display = key ? getAnswerDisplay(key, value) : '';
+    const display = label ?? (key ? getAnswerDisplay(key, value) : '');
 
     return (
         <S.InlineChoiceWrapper
@@ -37,7 +42,7 @@ export const ChoiceOption = ({
             accessibilityRole="button"
             accessibilityLabel={display}
             accessibilityState={{ selected: isSelected, disabled: readOnly }}
-            testID={`choice-option-${display}`}
+            testID={testID ?? `choice-option-${display}`}
         >
             <InlineChoiceMark
                 active={isSelected}
